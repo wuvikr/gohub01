@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/wuvikr/gohub01/app/models/user"
-
 	"github.com/wuvikr/gohub01/pkg/config"
 	"github.com/wuvikr/gohub01/pkg/database"
 	"gorm.io/driver/mysql"
@@ -29,7 +27,7 @@ func SetupDB() {
 			config.MustGet[string]("database.mysql.database"),
 			config.MustGet[string]("database.mysql.charset"),
 		)
-		fmt.Println("-------------: " + dsn)
+		fmt.Println("mysql dns 信息: " + dsn)
 		dbConfig = mysql.New(mysql.Config{
 			DSN: dsn,
 		})
@@ -49,5 +47,5 @@ func SetupDB() {
 	// 设置每个链接的过期时间
 	database.SQLDB.SetConnMaxLifetime(time.Duration(config.MustGet[int]("database.mysql.max_life_seconds")) * time.Second)
 
-	database.DB.AutoMigrate(&user.User{})
+	// database.DB.AutoMigrate(&user.User{})
 }

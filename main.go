@@ -19,6 +19,7 @@ func main() {
 
 	// 初始化配置
 	config.InitConfig(env)
+	// fmt.Println("APP 名称：" + config.MustGet[string]("app.name"))
 
 	// 初始化 Logger
 	bootstrap.SetupLogger()
@@ -39,7 +40,7 @@ func main() {
 	bootstrap.SetupRoute(r)
 
 	// 测试短信发送功能
-	// sms.NewSMS().SendMessage("17717817438", sms.Message{
+	// sms.NewSMS().SendMessage("17717817438", sms.Message{-
 	// 	Template: config.MustGet[string]("sms.aliyun.template_code"),
 	// 	Data:     map[string]string{"code": "48484"},
 	// })

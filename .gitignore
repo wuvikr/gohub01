@@ -1,5 +1,5 @@
 tmp
-.env.local
+.env.dev
 gohub
 .DS_Store
 .history
@@ -75,6 +75,7 @@ out/
 *.sublime*
 __debug_bin
 .project
+.cursor/
 
 # 前端工具链 #
 ######################
