@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: bootstrap
-title: 应用启动引导与全局资源初始化
+title: 应用启动引导层（Bootstrap）
 scope:
     - bootstrap/
 source_files: []

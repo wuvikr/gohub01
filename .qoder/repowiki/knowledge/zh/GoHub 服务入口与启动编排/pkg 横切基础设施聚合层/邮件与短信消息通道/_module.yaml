@@ -7,4 +7,5 @@ scope:
 source_files: []
 depends_on: []
 related_to:
+    - path: app
     - path: pkg/verification_code

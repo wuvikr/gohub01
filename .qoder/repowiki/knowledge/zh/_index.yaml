@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-12-08T02:03:25Z"
+exported_at: "2026-12-08T07:21:00Z"
 modules:
     "":
-        dir_name: GoHub 应用入口与启动编排
-        title: GoHub 应用入口与启动编排
+        dir_name: GoHub 服务入口与启动编排
+        title: GoHub 服务入口与启动编排
         scope:
             - main.go
             - .gitignore
@@ -33,10 +33,11 @@ modules:
         children: []
         depends_on: []
         related_to:
+            - path: pkg/messaging
             - path: pkg/verification_code
     bootstrap:
-        dir_name: 应用启动引导与全局资源初始化
-        title: 应用启动引导与全局资源初始化
+        dir_name: 应用启动引导层（Bootstrap）
+        title: 应用启动引导层（Bootstrap）
         scope:
             - bootstrap/
         source_files: []
@@ -53,11 +54,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: pkg/infrastructure
+        related_to: []
     pkg:
-        dir_name: pkg 公共基础设施包
-        title: pkg 公共基础设施包
+        dir_name: pkg 横切基础设施聚合层
+        title: pkg 横切基础设施聚合层
         scope:
             - pkg/
         source_files: []
@@ -80,7 +80,6 @@ modules:
         depends_on: []
         related_to:
             - path: bootstrap
-            - path: etc
     pkg/logger:
         dir_name: 应用日志基础设施
         title: 应用日志基础设施
@@ -101,6 +100,7 @@ modules:
         children: []
         depends_on: []
         related_to:
+            - path: app
             - path: pkg/verification_code
     pkg/verification_code:
         dir_name: 验证码与图形验证码服务

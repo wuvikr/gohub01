@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: pkg
-title: pkg 公共基础设施包
+title: pkg 横切基础设施聚合层
 scope:
     - pkg/
 source_files: []

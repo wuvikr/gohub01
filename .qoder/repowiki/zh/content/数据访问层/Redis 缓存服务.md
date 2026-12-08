@@ -39,14 +39,14 @@ graph TB
 A["应用入口"] --> B["bootstrap/redis.go<br/>SetupRedis()"]
 B --> C["pkg/redis/redis.go<br/>ConnectRedis()"]
 C --> D["redis/go-redis/v9.Client"]
-E["etc/redis.go"] --> F["pkg/config/config.go<br/>InitConfig/Add/MustGet"]
+E["etc/redis.go"] --> F["pkg/config/config.go<br/>InitConfig/Add/MustGet/GetWithDefault"]
 G["etc/captcha.go"] --> F
 H["etc/verifycode.go"] --> F
 I["pkg/captcha/store_redis.go"] --> C
 J["pkg/verifycode/store_redis.go"] --> C
 ```
 
-图表来源
+**图表来源**
 - [bootstrap/redis.go:10-20](file://bootstrap/redis.go#L10-L20)
 - [pkg/redis/redis.go:23-40](file://pkg/redis/redis.go#L23-L40)
 - [etc/redis.go:5-15](file://etc/redis.go#L5-L15)
@@ -54,28 +54,28 @@ J["pkg/verifycode/store_redis.go"] --> C
 - [pkg/captcha/store_redis.go:16-27](file://pkg/captcha/store_redis.go#L16-L27)
 - [pkg/verifycode/store_redis.go:15-23](file://pkg/verifycode/store_redis.go#L15-L23)
 
-章节来源
+**章节来源**
 - [bootstrap/redis.go:1-21](file://bootstrap/redis.go#L1-L21)
 - [etc/redis.go:1-16](file://etc/redis.go#L1-L16)
-- [pkg/config/config.go:1-146](file://pkg/config/config.go#L1-L146)
+- [pkg/config/config.go:1-176](file://pkg/config/config.go#L1-L176)
 
 ## 核心组件
 - 配置层
   - etc/redis.go：注册 redis 配置项，从环境变量读取 host、port、username、password、db。
   - etc/captcha.go、etc/verifycode.go：注册验证码与短信验证码相关配置，包括过期时间、调试开关等。
-  - pkg/config/config.go：基于 Viper 的配置加载器，支持 .env 文件与环境变量前缀 appenv，提供 Get/GetWithDefault/MustGet 等泛型接口。
+  - pkg/config/config.go：基于 Viper 的配置加载器，支持 .env 文件与环境变量前缀 appenv，提供 Get/GetWithDefault/MustGet 等泛型接口，利用 Go 的类型推断能力简化调用。
 - 连接层
   - bootstrap/redis.go：在应用启动时调用 SetupRedis，组装地址与凭据，调用 ConnectRedis 完成单例初始化与连通性检查。
   - pkg/redis/redis.go：封装 go-redis Client，提供 Set/Get/Has/Del/FlushDB/Increment/Decrement 等基础操作；内部使用 sync.Once 保证全局唯一实例。
 - 业务存储层
   - pkg/captcha/store_redis.go：验证码答案的 Redis 存储，按 KeyPrefix + key 写入，带过期时间，支持获取与校验。
-  - pkg/verifycode/store_redis.go：短信/邮箱验证码的 Redis 存储，同样以 KeyPrefix + key 形式存取，支持可选的“使用后删除”。
+  - pkg/verifycode/store_redis.go：短信/邮箱验证码的 Redis 存储，同样以 KeyPrefix + key 形式存取，支持可选的"使用后删除"。
 
-章节来源
+**章节来源**
 - [etc/redis.go:1-16](file://etc/redis.go#L1-L16)
 - [etc/captcha.go:1-27](file://etc/captcha.go#L1-L27)
 - [etc/verifycode.go:1-26](file://etc/verifycode.go#L1-L26)
-- [pkg/config/config.go:1-146](file://pkg/config/config.go#L1-L146)
+- [pkg/config/config.go:1-176](file://pkg/config/config.go#L1-L176)
 - [bootstrap/redis.go:1-21](file://bootstrap/redis.go#L1-L21)
 - [pkg/redis/redis.go:1-130](file://pkg/redis/redis.go#L1-L130)
 - [pkg/captcha/store_redis.go:1-42](file://pkg/captcha/store_redis.go#L1-L42)
@@ -95,6 +95,7 @@ participant CAP as "pkg/captcha/store_redis.go"
 participant VER as "pkg/verifycode/store_redis.go"
 App->>Boot : 调用 SetupRedis()
 Boot->>Conf : MustGet("redis.host/port")
+Boot->>Conf : GetWithDefault("redis.username/password/db")
 Boot->>RC : ConnectRedis(host, port, user, pass, db)
 RC->>RC : 创建 go-redis.Client 并 Ping 检测
 Note over RC : 单例初始化，错误记录日志
@@ -108,9 +109,9 @@ App->>VER : Verify(key, answer, clear)
 VER->>RC : Get / Del
 ```
 
-图表来源
+**图表来源**
 - [bootstrap/redis.go:10-20](file://bootstrap/redis.go#L10-L20)
-- [pkg/config/config.go:138-145](file://pkg/config/config.go#L138-L145)
+- [pkg/config/config.go:159-175](file://pkg/config/config.go#L159-L175)
 - [pkg/redis/redis.go:23-40](file://pkg/redis/redis.go#L23-L40)
 - [pkg/captcha/store_redis.go:16-41](file://pkg/captcha/store_redis.go#L16-L41)
 - [pkg/verifycode/store_redis.go:15-37](file://pkg/verifycode/store_redis.go#L15-L37)
@@ -123,6 +124,7 @@ VER->>RC : Get / Del
   - pkg/config/config.go 负责加载 .env 文件与环境变量，并提供 MustGet/GetWithDefault 等读取接口。
 - 启动流程
   - bootstrap/redis.go 的 SetupRedis 读取配置并调用 ConnectRedis。
+  - **已更新** 移除了 config.GetWithDefault 调用中的显式泛型类型参数，利用 Go 的类型推断能力使代码更简洁，同时保持相同的功能。
   - pkg/redis/redis.go 的 ConnectRedis 使用 sync.Once 确保全局唯一实例，创建 go-redis.Client，并通过 Ping 进行连通性检查，失败则记录错误日志。
 - 连接池与并发
   - 当前封装未显式设置连接池参数（如 MaxIdleConns、MaxActiveConns、IdleTimeout），go-redis 默认行为由底层驱动决定。生产环境建议根据 QPS 与延迟目标调整连接池大小与超时。
@@ -138,15 +140,15 @@ LogErr --> Ready
 Ready --> End(["等待请求"])
 ```
 
-图表来源
+**图表来源**
 - [etc/redis.go:5-15](file://etc/redis.go#L5-L15)
 - [pkg/config/config.go:37-45](file://pkg/config/config.go#L37-L45)
 - [bootstrap/redis.go:10-20](file://bootstrap/redis.go#L10-L20)
 - [pkg/redis/redis.go:23-40](file://pkg/redis/redis.go#L23-L40)
 
-章节来源
+**章节来源**
 - [etc/redis.go:1-16](file://etc/redis.go#L1-L16)
-- [pkg/config/config.go:1-146](file://pkg/config/config.go#L1-L146)
+- [pkg/config/config.go:1-176](file://pkg/config/config.go#L1-L176)
 - [bootstrap/redis.go:1-21](file://bootstrap/redis.go#L1-L21)
 - [pkg/redis/redis.go:1-130](file://pkg/redis/redis.go#L1-L130)
 
@@ -177,10 +179,10 @@ class RedisClient {
 }
 ```
 
-图表来源
+**图表来源**
 - [pkg/redis/redis.go:42-129](file://pkg/redis/redis.go#L42-L129)
 
-章节来源
+**章节来源**
 - [pkg/redis/redis.go:1-130](file://pkg/redis/redis.go#L1-L130)
 
 ### 验证码数据在 Redis 中的存储结构与访问模式
@@ -206,13 +208,13 @@ C --> |否| N["保留键"]
 R --> M["比对答案"]
 ```
 
-图表来源
+**图表来源**
 - [pkg/captcha/store_redis.go:16-41](file://pkg/captcha/store_redis.go#L16-L41)
 - [pkg/verifycode/store_redis.go:15-37](file://pkg/verifycode/store_redis.go#L15-L37)
 - [etc/captcha.go:5-26](file://etc/captcha.go#L5-L26)
 - [etc/verifycode.go:5-25](file://etc/verifycode.go#L5-L25)
 
-章节来源
+**章节来源**
 - [pkg/captcha/store_redis.go:1-42](file://pkg/captcha/store_redis.go#L1-L42)
 - [pkg/verifycode/store_redis.go:1-38](file://pkg/verifycode/store_redis.go#L1-L38)
 - [etc/captcha.go:1-27](file://etc/captcha.go#L1-L27)
@@ -259,7 +261,7 @@ CAP["pkg/captcha/store_redis.go"] --> CORE
 VER["pkg/verifycode/store_redis.go"] --> CORE
 ```
 
-图表来源
+**图表来源**
 - [pkg/config/config.go:37-45](file://pkg/config/config.go#L37-L45)
 - [etc/redis.go:5-15](file://etc/redis.go#L5-L15)
 - [etc/captcha.go:5-26](file://etc/captcha.go#L5-L26)
@@ -269,8 +271,8 @@ VER["pkg/verifycode/store_redis.go"] --> CORE
 - [pkg/captcha/store_redis.go:16-41](file://pkg/captcha/store_redis.go#L16-L41)
 - [pkg/verifycode/store_redis.go:15-37](file://pkg/verifycode/store_redis.go#L15-L37)
 
-章节来源
-- [pkg/config/config.go:1-146](file://pkg/config/config.go#L1-L146)
+**章节来源**
+- [pkg/config/config.go:1-176](file://pkg/config/config.go#L1-L176)
 - [etc/redis.go:1-16](file://etc/redis.go#L1-L16)
 - [etc/captcha.go:1-27](file://etc/captcha.go#L1-L27)
 - [etc/verifycode.go:1-26](file://etc/verifycode.go#L1-L26)
@@ -296,7 +298,7 @@ VER["pkg/verifycode/store_redis.go"] --> CORE
 ## 故障排除指南
 - 连接失败
   - 检查环境变量 REDIS_HOST/REDIS_PORT/REDIS_USERNAME/REDIS_PASSWORD/REDIS_DB 是否正确。
-  - 确认防火墙与网络可达；查看日志中“redis connect error”的具体原因。
+  - 确认防火墙与网络可达；查看日志中"redis connect error"的具体原因。
 - 键不存在
   - Get 对 redis.Nil 不报错，返回空串；请确认键名与 KeyPrefix 拼接是否正确，以及是否被提前删除。
 - 过期时间异常
@@ -306,7 +308,7 @@ VER["pkg/verifycode/store_redis.go"] --> CORE
 - 误用 FlushDB
   - FlushDB 会清空当前 DB，仅用于测试或维护场景，生产环境需严格权限控制。
 
-章节来源
+**章节来源**
 - [pkg/redis/redis.go:23-40](file://pkg/redis/redis.go#L23-L40)
 - [pkg/redis/redis.go:42-129](file://pkg/redis/redis.go#L42-L129)
 - [etc/redis.go:5-15](file://etc/redis.go#L5-L15)
@@ -314,4 +316,4 @@ VER["pkg/verifycode/store_redis.go"] --> CORE
 - [etc/verifycode.go:5-25](file://etc/verifycode.go#L5-L25)
 
 ## 结论
-GoHub01 的 Redis 缓存服务以简洁的封装提供了连接管理、基础键值操作与验证码存储能力。通过配置层与环境变量的解耦，实现了灵活的部署与调试体验。生产环境中建议完善连接池与超时配置、引入监控告警，并结合缓存策略（穿透、雪崩、热点）提升系统稳定性与可用性。对于更高可用与水平扩展需求，可在现有封装之上引入哨兵/集群客户端与代理层。
+GoHub01 的 Redis 缓存服务以简洁的封装提供了连接管理、基础键值操作与验证码存储能力。通过配置层与环境变量的解耦，实现了灵活的部署与调试体验。**最新改进**：引导代码进一步简化，移除了 config.GetWithDefault 调用中的泛型类型参数，充分利用 Go 的类型推断能力，使代码更加简洁优雅，同时保持完全相同的功能特性。生产环境中建议完善连接池与超时配置、引入监控告警，并结合缓存策略（穿透、雪崩、热点）提升系统稳定性与可用性。对于更高可用与水平扩展需求，可在现有封装之上引入哨兵/集群客户端与代理层。

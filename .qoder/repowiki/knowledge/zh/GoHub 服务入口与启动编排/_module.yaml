@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: ""
-title: GoHub 应用入口与启动编排
+title: GoHub 服务入口与启动编排
 scope:
     - main.go
     - .gitignore
