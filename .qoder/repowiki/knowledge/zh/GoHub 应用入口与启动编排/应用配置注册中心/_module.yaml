@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: etc
+title: 应用配置注册中心
+scope:
+    - etc/
+source_files: []
+depends_on: []
+related_to:
+    - path: pkg/infrastructure

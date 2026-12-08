@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: bootstrap
+title: 应用启动引导与全局资源初始化
+scope:
+    - bootstrap/
+source_files: []
+depends_on: []
+related_to:
+    - path: pkg/infrastructure
+    - path: pkg/logger

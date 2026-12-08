@@ -42,6 +42,7 @@ func InitConfig(env string) {
 	for name, fn := range ConfigFuncs {
 		viper.Set(name, fn())
 	}
+	// fmt.Println("配置加载完成：", viper.AllSettings())
 }
 
 func loadEnv(envSuffix string) {

@@ -1,0 +1,116 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: main
+nodes_managed: true
+exported_at: "2026-12-07T13:07:01Z"
+modules:
+    "":
+        dir_name: GoHub 应用入口与启动编排
+        title: GoHub 应用入口与启动编排
+        scope:
+            - main.go
+            - .gitignore
+            - .air.toml
+            - .justfile
+            - go.mod
+            - go.sum
+            - .env.example
+        source_files: []
+        children:
+            - app
+            - bootstrap
+            - etc
+            - pkg
+        depends_on: []
+        related_to: []
+    app:
+        dir_name: 应用业务层（HTTP 控制器、模型与请求校验）
+        title: 应用业务层（HTTP 控制器、模型与请求校验）
+        scope:
+            - app/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: pkg/verification_code
+    bootstrap:
+        dir_name: 应用启动引导与全局资源初始化
+        title: 应用启动引导与全局资源初始化
+        scope:
+            - bootstrap/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: pkg/infrastructure
+            - path: pkg/logger
+    etc:
+        dir_name: 应用配置注册中心
+        title: 应用配置注册中心
+        scope:
+            - etc/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: pkg/infrastructure
+    pkg:
+        dir_name: pkg 公共基础设施包
+        title: pkg 公共基础设施包
+        scope:
+            - pkg/
+        source_files: []
+        children:
+            - pkg/infrastructure
+            - pkg/logger
+            - pkg/messaging
+            - pkg/verification_code
+        depends_on: []
+        related_to: []
+    pkg/infrastructure:
+        dir_name: 基础设施配置与数据访问层
+        title: 基础设施配置与数据访问层
+        scope:
+            - pkg/database/
+            - pkg/redis/
+            - pkg/config/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: bootstrap
+            - path: etc
+    pkg/logger:
+        dir_name: 应用日志基础设施
+        title: 应用日志基础设施
+        scope:
+            - pkg/logger/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: bootstrap
+    pkg/messaging:
+        dir_name: 邮件与短信消息通道
+        title: 邮件与短信消息通道
+        scope:
+            - pkg/mail/
+            - pkg/sms/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: pkg/verification_code
+    pkg/verification_code:
+        dir_name: 验证码与图形验证码服务
+        title: 验证码与图形验证码服务
+        scope:
+            - pkg/captcha/
+            - pkg/verifycode/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: app
+            - path: pkg/messaging

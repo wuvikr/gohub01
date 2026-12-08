@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: pkg/verification_code
+title: 验证码与图形验证码服务
+scope:
+    - pkg/captcha/
+    - pkg/verifycode/
+source_files: []
+depends_on: []
+related_to:
+    - path: app
+    - path: pkg/messaging

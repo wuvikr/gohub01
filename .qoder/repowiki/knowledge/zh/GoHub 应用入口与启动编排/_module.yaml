@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: ""
+title: GoHub 应用入口与启动编排
+scope:
+    - main.go
+    - .gitignore
+    - .air.toml
+    - .justfile
+    - go.mod
+    - go.sum
+    - .env.example
+source_files: []
+depends_on: []
+related_to: []
