@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"reflect"
@@ -14,6 +15,15 @@ var viper *viperLib.Viper
 
 // ConfigFunc 配置函数
 type ConfigFunc func() map[string]any
+
+// toJSON 将配置函数返回的配置信息转换为 JSON 字符串
+func toJSON(cf ConfigFunc) string {
+	b, err := json.Marshal(cf())
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
 
 // ConfigFuncs 配置函数集合
 var ConfigFuncs map[string]ConfigFunc
@@ -78,6 +88,7 @@ type ConfigValue interface {
 }
 
 // Get 获取配置项，返回值和是否成功
+// key 不存在或类型转换失败时，返回零值和 false
 func Get[T ConfigValue](path string) (T, bool) {
 	// 定义一个泛型默认值，如果没有取到值则返回零值和 false
 	var fallback T
@@ -96,31 +107,49 @@ func Get[T ConfigValue](path string) (T, bool) {
 		return value.(T), true
 	}
 
-	// 尝试类型转换
+	// 尝试类型转换，转换失败时返回零值和 false
 	switch any(fallback).(type) {
 	case string:
 		// 转换为字符串
-		strValue := cast.ToString(value)
+		strValue, err := cast.ToStringE(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(strValue).(T), true
 	case int:
 		// 转换为整数
-		intValue := cast.ToInt(value)
+		intValue, err := cast.ToIntE(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(intValue).(T), true
 	case int64:
 		// 转换为整数
-		int64Value := cast.ToInt64(value)
+		int64Value, err := cast.ToInt64E(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(int64Value).(T), true
 	case bool:
 		// 转换为布尔值
-		boolValue := cast.ToBool(value)
+		boolValue, err := cast.ToBoolE(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(boolValue).(T), true
 	case float64:
 		// 转换为浮点数
-		float64Value := cast.ToFloat64(value)
+		float64Value, err := cast.ToFloat64E(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(float64Value).(T), true
 	case map[string]string:
 		// 转换为字符串映射
-		stringMapValue := cast.ToStringMapString(value)
+		stringMapValue, err := cast.ToStringMapStringE(value)
+		if err != nil {
+			return fallback, false
+		}
 		return any(stringMapValue).(T), true
 	default:
 		return fallback, false

@@ -13,8 +13,8 @@ func SetupRedis() {
 			config.MustGet[string]("redis.host"),
 			config.MustGet[string]("redis.port"),
 		),
-		config.GetWithDefault[string]("redis.username", ""),
-		config.GetWithDefault[string]("redis.password", ""),
-		config.GetWithDefault[int]("redis.db", 0),
+		config.GetWithDefault("redis.username", ""),
+		config.GetWithDefault("redis.password", ""),
+		config.GetWithDefault("redis.db", 0),
 	)
 }
